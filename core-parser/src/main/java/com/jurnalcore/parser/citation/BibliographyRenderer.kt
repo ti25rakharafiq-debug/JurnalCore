@@ -60,7 +60,7 @@ object BibliographyRenderer {
     }
 
     fun resolve(data: CitationData, preset: TemplatePreset, name: String, mod: String?): String? {
-        val raw: String? = when (name) {
+        val raw = when (name) {
             "AUTHORS" -> formatAuthors(data.authors, data.hasEtAl, preset.authorFormat).ifBlank { null }
             "YEAR" -> data.year?.takeIf { it.isNotBlank() }
                 ?: if (data.language == PaperLanguage.INDONESIAN) "t.t." else "n.d."
