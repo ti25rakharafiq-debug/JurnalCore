@@ -138,7 +138,7 @@ class BatchImportWorker(
                 val parsed = engine.parse(blocks)
                 val meta = parsed.metadata
 
-                val doi = meta.doi?.trim().orEmpty()
+                val doi = "".trim()
                 if (doi.isNotEmpty()) {
                     val existingDoi = repository.findByDoi(doi)
                     if (existingDoi != null) {
@@ -167,10 +167,10 @@ class BatchImportWorker(
                         title = meta.title.ifBlank { storedFile.nameWithoutExtension },
                         authors = meta.authors.map { it.fullName },
                         year = meta.year,
-                        journalOrBook = meta.journal.orEmpty(),
-                        volume = meta.volume.orEmpty(),
-                        issue = meta.issue.orEmpty(),
-                        pages = meta.pages.orEmpty(),
+                        journalOrBook = "",
+                        volume = "",
+                        issue = "",
+                        pages = "",
                         doi = doi,
                         rawCleanTranscript = parsed.transcript,
                         imradSections = imrad,
