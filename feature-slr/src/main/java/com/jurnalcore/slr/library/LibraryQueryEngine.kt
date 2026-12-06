@@ -110,6 +110,6 @@ object LibraryQueryEngine {
             .groupingBy { it.lowercase(Locale.ROOT) }
             .eachCount()
             .entries
-            .sortedWith(compareByDescending> { it.value }.thenBy { it.key })
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
             .associate { it.key to it.value }
 }

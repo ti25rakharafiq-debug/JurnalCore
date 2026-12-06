@@ -29,6 +29,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":core-domain"))
+
     implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.24")
     testImplementation("junit:junit:4.13.2")
 }

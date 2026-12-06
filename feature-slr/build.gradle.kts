@@ -29,6 +29,9 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":core-domain"))
+    implementation("io.insert-koin:koin-android:3.5.6")
+
     implementation(project(":core-parser"))
     implementation(project(":core-ai"))
 

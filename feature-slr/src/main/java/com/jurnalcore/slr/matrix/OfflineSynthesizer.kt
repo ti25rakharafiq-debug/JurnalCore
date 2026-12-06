@@ -138,7 +138,7 @@ class OfflineSynthesizer(private val language: SynthesisLanguage = SynthesisLang
         }
         var ranked = fromKeywords.entries
             .filter { it.value >= minCount }
-            .sortedWith(compareByDescending> { it.value }.thenBy { it.key })
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
             .map { it.key to it.value }
 
         if (ranked.size < 3) {
@@ -151,7 +151,7 @@ class OfflineSynthesizer(private val language: SynthesisLanguage = SynthesisLang
             }
             val extra = fromTitles.entries
                 .filter { it.value >= minCount && ranked.none { r -> r.first == it.key } }
-                .sortedWith(compareByDescending> { it.value }.thenBy { it.key })
+                .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
                 .map { it.key to it.value }
             ranked = ranked + extra
         }
@@ -170,7 +170,7 @@ class OfflineSynthesizer(private val language: SynthesisLanguage = SynthesisLang
         val years = papers.mapNotNull { it.year }
         if (years.isEmpty()) return null
         val peak = years.groupingBy { it }.eachCount().entries
-            .sortedWith(compareByDescending> { it.value }.thenBy { it.key })
+            .sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenBy { it.key })
             .first()
         return t(
             "Publication years span ${years.min()}–${years.max()}; most studies appeared in ${peak.key} (${peak.value})",
