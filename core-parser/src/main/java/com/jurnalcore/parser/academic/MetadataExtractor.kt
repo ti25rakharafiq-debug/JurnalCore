@@ -280,7 +280,7 @@ object MetadataExtractor {
             if (Regex("retrieved|diakses|accessed").containsMatchIn(ctx)) score -= 3
             scores[y] = (scores[y] ?: 0) + score
         }
-        return scores.entries.sortedWith(compareByDescending> { it.value }.thenByDescending { it.key })
+        return scores.entries.sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenByDescending { it.key })
             .firstOrNull { it.value > 0 }?.key
     }
 

@@ -15,7 +15,7 @@ class RetrievalIndex(
     private val b: Double = 0.75
 ) {
     private val df = HashMap<String, Int>()
-    private val tf: List>
+    private val tf: List<Map<String, Int>>
     private val len: IntArray
     private val avgLen: Double
     private val tfidfNorm: DoubleArray
