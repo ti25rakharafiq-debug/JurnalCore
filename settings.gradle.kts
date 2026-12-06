@@ -17,7 +17,7 @@ dependencyResolutionManagement {
 rootProject.name = "JurnalCore"
 include(":app")
 include(":core-domain")
-include(":core-native")
+// include(":core-native")
 include(":core-parser")
 include(":core-ai")
 include(":feature-slr")
