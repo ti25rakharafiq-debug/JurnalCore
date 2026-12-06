@@ -123,7 +123,7 @@ fun JurnalCoreRoot() {
                     voiceVm.report("Mode AI diubah ke $label")
                 }
                 is VoiceAction.Unknown -> voiceVm.report(
-                    "Perintah "${action.transcript}" belum dikenali. Coba ucapkan: "buat daftar pustaka", "rangkum jurnal", "impor pdf", atau "cari [kata kunci]"."
+                    "Perintah \"${action.transcript}\" belum dikenali. Coba ucapkan: 'buat daftar pustaka', 'rangkum jurnal', 'impor pdf', atau 'cari [kata kunci]'."
                 )
             }
         }

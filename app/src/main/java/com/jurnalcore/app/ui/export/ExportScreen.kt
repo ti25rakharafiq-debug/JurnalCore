@@ -112,9 +112,7 @@ fun ExportScreen(vm: ExportViewModel, onBack: () -> Unit) {
                         }
                         OutlinedButton(
                             onClick = {
-                                clipboard.setText(AnnotatedString(state.bibliographyEntries.joinToString("
-
-")))
+                                clipboard.setText(AnnotatedString(state.bibliographyEntries.joinToString("\n\n")))
                                 copiedMsg = "Seluruh daftar pustaka berhasil disalin!"
                             },
                             modifier = Modifier.fillMaxWidth()

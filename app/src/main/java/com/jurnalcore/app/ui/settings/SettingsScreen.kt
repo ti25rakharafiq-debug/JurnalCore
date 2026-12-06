@@ -93,7 +93,7 @@ fun SettingsScreen(vm: SettingsViewModel, voiceState: VoiceUiState, onVoice: () 
 
             Text("Perintah Suara (Voice-to-Action)", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Contoh ucapan: "buat daftar pustaka", "rangkum jurnal", "impor pdf", "cari machine learning", "mode online", "mode offline".",
+                "Contoh ucapan: 'buat daftar pustaka', 'rangkum jurnal', 'impor pdf', 'cari machine learning', 'mode online', 'mode offline'.",
                 style = MaterialTheme.typography.bodySmall
             )
             OutlinedButton(onClick = onVoice, modifier = Modifier.fillMaxWidth()) { Text("Mulai Bicara") }

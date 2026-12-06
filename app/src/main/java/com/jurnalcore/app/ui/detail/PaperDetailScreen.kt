@@ -116,8 +116,7 @@ fun PaperDetailScreen(vm: PaperDetailViewModel, onBack: () -> Unit) {
                                 doc.pages.takeIf { it.isNotBlank() }?.let { "hal. $it" }
                             ).filterNotNull().joinToString(", "),
                             doc.doi.takeIf { it.isNotBlank() }?.let { "DOI: $it" }.orEmpty()
-                        ).filter { it.isNotBlank() }.joinToString("
-"),
+                        ).filter { it.isNotBlank() }.joinToString("\n"),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -231,9 +230,7 @@ fun PaperDetailScreen(vm: PaperDetailViewModel, onBack: () -> Unit) {
                                 if (doc.rawCleanTranscript.isBlank()) {
                                     "Teks PDF tidak dapat diekstrak (kemungkinan PDF hasil scan gambar tanpa lapisan teks)."
                                 } else if (doc.rawCleanTranscript.length > 15000) {
-                                    doc.rawCleanTranscript.take(15000) + "
-
-[…terpotong, total ${doc.rawCleanTranscript.length} karakter]"
+                                    doc.rawCleanTranscript.take(15000) + "\n\n[…terpotong, total ${doc.rawCleanTranscript.length} karakter]"
                                 } else {
                                     doc.rawCleanTranscript
                                 },
