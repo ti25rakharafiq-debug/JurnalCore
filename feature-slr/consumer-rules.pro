@@ -1,0 +1,3 @@
+-keep class com.jurnalcore.slr.spi.** { *; }
+-keep class com.jurnalcore.slr.model.** { *; }
+-keep class com.jurnalcore.slr.ingest.BatchIngestionWorker { *; }
