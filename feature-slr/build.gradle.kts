@@ -29,6 +29,8 @@ kotlin {
 }
 
 dependencies {
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+
     implementation(project(":core-domain"))
     implementation("io.insert-koin:koin-android:3.5.6")
 

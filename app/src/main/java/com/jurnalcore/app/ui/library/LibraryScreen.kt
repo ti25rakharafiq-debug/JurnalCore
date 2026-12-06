@@ -46,19 +46,19 @@ import com.jurnalcore.domain.model.PaperSummary
 import com.jurnalcore.domain.model.ProcessingStatus
 
 private fun sortLabel(sort: PaperSort): String = when (sort) {
-    PaperSort.RECENT -> "Recently added"
-    PaperSort.YEAR_DESC -> "Year (newest)"
-    PaperSort.YEAR_ASC -> "Year (oldest)"
-    PaperSort.AUTHOR_ASC -> "Author A-Z"
-    PaperSort.TITLE_ASC -> "Title A-Z"
+    PaperSort.RECENT -> "Terbaru"
+    PaperSort.YEAR_DESC -> "Tahun (Terbaru)"
+    PaperSort.YEAR_ASC -> "Tahun (Terlama)"
+    PaperSort.AUTHOR_ASC -> "Penulis A-Z"
+    PaperSort.TITLE_ASC -> "Judul A-Z"
 }
 
 private fun inclusionLabel(status: InclusionStatus?): String = when (status) {
-    null -> "All"
-    InclusionStatus.PENDING -> "Pending"
-    InclusionStatus.INCLUDED -> "Included"
-    InclusionStatus.EXCLUDED_SCREENING -> "Excluded (screening)"
-    InclusionStatus.EXCLUDED_FULL_TEXT -> "Excluded (full text)"
+    null -> "Semua"
+    InclusionStatus.PENDING -> "Menunggu"
+    InclusionStatus.INCLUDED -> "Inklusi"
+    InclusionStatus.EXCLUDED_SCREENING -> "Eksklusi (Screening)"
+    InclusionStatus.EXCLUDED_FULL_TEXT -> "Eksklusi (Teks Lengkap)"
 }
 
 @Composable
@@ -86,13 +86,15 @@ fun LibraryScreen(
             TopAppBar(
                 title = { Text("JurnalCore") },
                 actions = {
-                    TextButton(onClick = onVoice) { Text("Voice") }
-                    TextButton(onClick = { onNavigate(Routes.SETTINGS) }) { Text("Settings") }
+                    TextButton(onClick = onVoice) { Text("Suara") }
+                    TextButton(onClick = { onNavigate(Routes.SETTINGS) }) { Text("Pengaturan") }
                 }
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = { picker.launch(arrayOf("application/pdf")) }) { Text("Import PDFs") }
+            ExtendedFloatingActionButton(onClick = { picker.launch(arrayOf("application/pdf")) }) {
+                Text("+ Impor PDF")
+            }
         }
     ) { padding ->
         Column(
@@ -102,22 +104,23 @@ fun LibraryScreen(
             if (voice.listening || voice.text.isNotBlank()) {
                 if (voice.listening) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 Text(
-                    if (voice.listening) "Listening… ${voice.text}" else voice.text,
-                    style = MaterialTheme.typography.bodySmall
+                    if (voice.listening) "Mendengarkan… ${voice.text}" else voice.text,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
             OutlinedTextField(
                 value = query.text,
                 onValueChange = vm::setText,
-                label = { Text("Search title, author, abstract, full text") },
+                label = { Text("Cari judul, penulis, abstrak, atau isi jurnal") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                AssistChip(onClick = { onNavigate(Routes.SLR) }, label = { Text("SLR / PRISMA") })
-                AssistChip(onClick = { onNavigate(Routes.EXPORT) }, label = { Text("Export") })
+                AssistChip(onClick = { onNavigate(Routes.EXPORT) }, label = { Text("Daftar Pustaka & Ekspor") })
+                AssistChip(onClick = { onNavigate(Routes.slr()) }, label = { Text("SLR / PRISMA") })
                 Column {
-                    AssistChip(onClick = { sortMenu = true }, label = { Text("Sort: ${sortLabel(query.sort)}") })
+                    AssistChip(onClick = { sortMenu = true }, label = { Text("Urutkan: ${sortLabel(query.sort)}") })
                     DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                         PaperSort.entries.forEach { sort ->
                             DropdownMenuItem(text = { Text(sortLabel(sort)) }, onClick = {
@@ -140,11 +143,11 @@ fun LibraryScreen(
             OutlinedTextField(
                 value = query.methodologyType.orEmpty(),
                 onValueChange = vm::setMethodology,
-                label = { Text("Filter by methodology (e.g. Survey, Case Study)") },
+                label = { Text("Filter metodologi (mis. Survei, Studi Kasus, Eksperimen)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            Text("${papers.size} papers", style = MaterialTheme.typography.labelMedium)
+            Text("${papers.size} jurnal tersimpan (ketuk jurnal untuk baca transkrip, rangkuman & daftar pustaka)", style = MaterialTheme.typography.labelMedium)
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 96.dp)
@@ -160,21 +163,21 @@ private fun PaperRow(paper: PaperSummary, onOpen: (Long) -> Unit) {
     Card(onClick = { onOpen(paper.id) }, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                paper.title.ifBlank { "(untitled)" },
+                paper.title.ifBlank { "(Tanpa judul)" },
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             val authors = when {
-                paper.authors.isEmpty() -> "Unknown author"
-                paper.authors.size > 2 -> "${paper.authors.first()} et al."
+                paper.authors.isEmpty() -> "Penulis belum terdeteksi"
+                paper.authors.size > 2 -> "${paper.authors.first()} dkk."
                 else -> paper.authors.joinToString(" & ")
             }
-            Text("$authors · ${paper.year ?: "n.d."}", style = MaterialTheme.typography.bodyMedium)
+            Text("$authors · ${paper.year ?: "t.t."}", style = MaterialTheme.typography.bodyMedium)
             if (paper.journalOrBook.isNotBlank()) {
                 Text(paper.journalOrBook, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            val processing = if (paper.processingStatus == ProcessingStatus.COMPLETED) null else paper.processingStatus.name
+            val processing = if (paper.processingStatus == ProcessingStatus.COMPLETED) null else "Memproses..."
             Text(
                 listOfNotNull(
                     paper.researchType.takeIf { it.isNotBlank() },

@@ -66,7 +66,7 @@ class VoiceViewModel(private val controller: VoiceCommandController) : ViewModel
 
     fun start() {
         if (!controller.isAvailable()) {
-            report("Speech recognition is not available on this device")
+            report("Pengenalan suara tidak tersedia di perangkat ini")
             return
         }
         job?.cancel()
@@ -76,7 +76,7 @@ class VoiceViewModel(private val controller: VoiceCommandController) : ViewModel
                     VoiceEvent.Listening -> _state.value = VoiceUiState(listening = true, text = "")
                     is VoiceEvent.Partial -> _state.value = VoiceUiState(listening = true, text = event.text)
                     is VoiceEvent.Result -> {
-                        _state.value = VoiceUiState(listening = false, text = "\"${event.transcript}\"")
+                        _state.value = VoiceUiState(listening = false, text = ""${event.transcript}"")
                         _actions.emit(event.action)
                     }
                     is VoiceEvent.Error -> _state.value = VoiceUiState(listening = false, text = event.message)

@@ -36,16 +36,18 @@ import com.jurnalcore.app.ui.settings.SettingsViewModel
 import com.jurnalcore.app.ui.settings.VoiceViewModel
 import com.jurnalcore.app.ui.slr.SlrScreen
 import com.jurnalcore.app.ui.slr.SlrViewModel
+import com.jurnalcore.domain.model.AiMode
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 object Routes {
     const val LIBRARY = "library"
     const val DETAIL = "detail/{id}"
-    const val SLR = "slr"
+    const val SLR = "slr?tab={tab}&auto={auto}"
     const val EXPORT = "export"
     const val SETTINGS = "settings"
     fun detail(id: Long) = "detail/$id"
+    fun slr(tab: Int = 0, auto: Boolean = false) = "slr?tab=$tab&auto=$auto"
 }
 
 private fun NavHostController.goTo(route: String) {
@@ -69,7 +71,7 @@ fun JurnalCoreRoot() {
     val voiceState by voiceVm.state.collectAsStateWithLifecycle()
 
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) voiceVm.start() else voiceVm.report("Microphone permission denied")
+        if (granted) voiceVm.start() else voiceVm.report("Izin mikrofon ditolak")
     }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
@@ -91,7 +93,7 @@ fun JurnalCoreRoot() {
                 is VoiceAction.Navigate -> nav.goTo(
                     when (action.destination) {
                         AppDestination.LIBRARY -> Routes.LIBRARY
-                        AppDestination.SLR -> Routes.SLR
+                        AppDestination.SLR -> Routes.slr()
                         AppDestination.EXPORT -> Routes.EXPORT
                         AppDestination.SETTINGS -> Routes.SETTINGS
                     }
@@ -100,12 +102,29 @@ fun JurnalCoreRoot() {
                     nav.goTo(Routes.LIBRARY)
                     importTrigger++
                 }
+                VoiceAction.AutoBibliography -> {
+                    exportVm.refreshBibliography()
+                    nav.goTo(Routes.EXPORT)
+                }
+                VoiceAction.AutoSummarize -> {
+                    nav.goTo(Routes.slr(tab = 2, auto = true))
+                }
                 is VoiceAction.Export -> {
                     exportVm.setFormat(action.format)
                     nav.goTo(Routes.EXPORT)
                 }
-                is VoiceAction.SetAiMode -> settingsVm.setMode(action.mode)
-                is VoiceAction.Unknown -> voiceVm.report("Command not recognised: ${action.transcript}")
+                is VoiceAction.SetAiMode -> {
+                    settingsVm.setMode(action.mode)
+                    val label = when (action.mode) {
+                        AiMode.OFFLINE_ONLY -> "Offline Penuh"
+                        AiMode.HYBRID_AUTO -> "Hybrid Otomatis"
+                        AiMode.ONLINE_PRIORITY -> "Online Prioritas (Gemini)"
+                    }
+                    voiceVm.report("Mode AI diubah ke $label")
+                }
+                is VoiceAction.Unknown -> voiceVm.report(
+                    "Perintah "${action.transcript}" belum dikenali. Coba ucapkan: "buat daftar pustaka", "rangkum jurnal", "impor pdf", atau "cari [kata kunci]"."
+                )
             }
         }
     }
@@ -134,9 +153,17 @@ fun JurnalCoreRoot() {
             val vm: PaperDetailViewModel = koinViewModel(parameters = { parametersOf(id) })
             PaperDetailScreen(vm = vm, onBack = { nav.popBackStack() })
         }
-        composable(Routes.SLR) {
+        composable(
+            Routes.SLR,
+            arguments = listOf(
+                navArgument("tab") { type = NavType.IntType; defaultValue = 0 },
+                navArgument("auto") { type = NavType.BoolType; defaultValue = false }
+            )
+        ) { entry ->
+            val tab = entry.arguments?.getInt("tab") ?: 0
+            val auto = entry.arguments?.getBoolean("auto") ?: false
             val vm: SlrViewModel = koinViewModel()
-            SlrScreen(vm = vm, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(Routes.detail(it)) })
+            SlrScreen(vm = vm, initialTab = tab, autoGenerateMatrix = auto, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(Routes.detail(it)) })
         }
         composable(Routes.EXPORT) {
             ExportScreen(vm = exportVm, onBack = { nav.popBackStack() })

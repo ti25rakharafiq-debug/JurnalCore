@@ -25,13 +25,13 @@ data class MatrixUiState(
 )
 
 val EXCLUSION_REASONS = listOf(
-    "Not relevant to the research question",
-    "Wrong population or context",
-    "Wrong study design",
-    "Not peer-reviewed",
-    "Language not eligible",
-    "Full text unavailable",
-    "Other"
+    "Tidak relevan dengan pertanyaan penelitian",
+    "Populasi atau konteks tidak sesuai",
+    "Desain penelitian tidak sesuai",
+    "Bukan jurnal peer-reviewed",
+    "Bahasa tidak memenuhi kriteria",
+    "Teks lengkap tidak tersedia",
+    "Lainnya"
 )
 
 class SlrViewModel(

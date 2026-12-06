@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -38,14 +39,28 @@ import com.jurnalcore.domain.model.PaperSummary
 import com.jurnalcore.domain.model.ProcessingStatus
 
 @Composable
-fun SlrScreen(vm: SlrViewModel, onBack: () -> Unit, onOpen: (Long) -> Unit) {
-    var tab by remember { mutableIntStateOf(0) }
-    val titles = listOf("PRISMA", "Screening", "Matrix")
+fun SlrScreen(
+    vm: SlrViewModel,
+    initialTab: Int = 0,
+    autoGenerateMatrix: Boolean = false,
+    onBack: () -> Unit,
+    onOpen: (Long) -> Unit
+) {
+    var tab by remember { mutableIntStateOf(initialTab.coerceIn(0, 2)) }
+    val titles = listOf("PRISMA", "Screening", "Matriks & Rangkuman")
+
+    LaunchedEffect(autoGenerateMatrix) {
+        if (autoGenerateMatrix) {
+            tab = 2
+            vm.generateMatrix()
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Systematic Review") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } }
+                title = { Text("Tinjauan Sistematis (SLR)") },
+                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } }
             )
         }
     ) { padding ->
@@ -72,7 +87,7 @@ private fun PrismaTab(vm: SlrViewModel) {
         modifier = Modifier.padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        item { Text("PRISMA 2020 flow", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp)) }
+        item { Text("Alur PRISMA 2020", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp)) }
         items(state.flowRows()) { (label, value) ->
             Card(Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(12.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -82,7 +97,7 @@ private fun PrismaTab(vm: SlrViewModel) {
             }
         }
         if (state.exclusionReasonsMap.isNotEmpty()) {
-            item { Text("Reasons for exclusion", style = MaterialTheme.typography.titleSmall) }
+            item { Text("Alasan Eksklusi", style = MaterialTheme.typography.titleSmall) }
             items(state.exclusionReasonsMap.entries.sortedByDescending { it.value }.toList()) {
                 Text("${it.key} (n = ${it.value})", style = MaterialTheme.typography.bodyMedium)
             }
@@ -101,7 +116,7 @@ private fun ScreeningTab(vm: SlrViewModel, onOpen: (Long) -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.padding(top = 12.dp)) {
-            Text("Exclusion reason used by the exclude buttons", style = MaterialTheme.typography.labelMedium)
+            Text("Alasan eksklusi saat tombol eksklusi ditekan", style = MaterialTheme.typography.labelMedium)
             OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { Text(reason) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 EXCLUSION_REASONS.forEach { r ->
@@ -123,21 +138,21 @@ private fun ScreeningCard(paper: PaperSummary, vm: SlrViewModel, onOpen: (Long) 
     val ready = paper.processingStatus == ProcessingStatus.COMPLETED
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(paper.title.ifBlank { "(untitled)" }, style = MaterialTheme.typography.titleSmall, maxLines = 2)
+            Text(paper.title.ifBlank { "(Tanpa judul)" }, style = MaterialTheme.typography.titleSmall, maxLines = 2)
             Text(
-                "${paper.year ?: "n.d."} · ${paper.inclusionStatus}" +
+                "${paper.year ?: "t.t."} · ${paper.inclusionStatus}" +
                     (if (paper.exclusionReason.isNotBlank()) " — ${paper.exclusionReason}" else "") +
-                    (if (!ready) " · ${paper.processingStatus}" else ""),
+                    (if (!ready) " · Memproses..." else ""),
                 style = MaterialTheme.typography.labelSmall
             )
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = { onOpen(paper.id) }) { Text("Open") }
-                TextButton(enabled = ready && paper.inclusionStatus != InclusionStatus.INCLUDED, onClick = { vm.include(paper.id) }) { Text("Include") }
-                TextButton(enabled = ready, onClick = { vm.excludeScreening(paper.id) }) { Text("Excl. screen") }
-                TextButton(enabled = ready, onClick = { vm.excludeFullText(paper.id) }) { Text("Excl. full") }
+                TextButton(onClick = { onOpen(paper.id) }) { Text("Buka") }
+                TextButton(enabled = ready && paper.inclusionStatus != InclusionStatus.INCLUDED, onClick = { vm.include(paper.id) }) { Text("Inklusi") }
+                TextButton(enabled = ready, onClick = { vm.excludeScreening(paper.id) }) { Text("Ekskl. Awal") }
+                TextButton(enabled = ready, onClick = { vm.excludeFullText(paper.id) }) { Text("Ekskl. Penuh") }
             }
             if (paper.inclusionStatus != InclusionStatus.PENDING) {
-                TextButton(onClick = { vm.reset(paper.id) }) { Text("Reset to pending") }
+                TextButton(onClick = { vm.reset(paper.id) }) { Text("Reset ke Menunggu") }
             }
         }
     }
@@ -153,11 +168,11 @@ private fun MatrixTab(vm: SlrViewModel) {
         item {
             Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Button(onClick = vm::generateMatrix, enabled = !matrix.loading, modifier = Modifier.fillMaxWidth()) {
-                    Text("Generate literature matrix")
+                    Text("Buat Matriks & Rangkuman Literatur")
                 }
                 if (matrix.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (matrix.sourceCount > 0) {
-                    Text("${matrix.sourceCount} papers (included studies, or all processed papers when none are included yet)", style = MaterialTheme.typography.labelSmall)
+                    Text("${matrix.sourceCount} jurnal dirangkum", style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
@@ -166,11 +181,11 @@ private fun MatrixTab(vm: SlrViewModel) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(row.authorYear, style = MaterialTheme.typography.titleSmall)
                     Text(row.title, style = MaterialTheme.typography.bodyMedium)
-                    MatrixField("Objective", row.objective)
-                    MatrixField("Method & design", row.methodAndDesign)
-                    MatrixField("Sample / dataset", row.sampleOrDataset)
-                    MatrixField("Key findings", row.keyFindings)
-                    MatrixField("Research gap", row.researchGap)
+                    MatrixField("Tujuan Penelitian", row.objective)
+                    MatrixField("Metode & Desain", row.methodAndDesign)
+                    MatrixField("Sampel / Dataset", row.sampleOrDataset)
+                    MatrixField("Temuan Utama / Rangkuman", row.keyFindings)
+                    MatrixField("Research Gap / Keterbatasan", row.researchGap)
                 }
             }
         }

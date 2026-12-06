@@ -12,7 +12,7 @@ import org.koin.dsl.module
 
 val appModule = module {
     viewModel { LibraryViewModel(androidApplication(), get()) }
-    viewModel { (id: Long) -> PaperDetailViewModel(id, get()) }
+    viewModel { (id: Long) -> PaperDetailViewModel(id, get(), get()) }
     viewModel { SlrViewModel(get(), get(), get()) }
     viewModel { ExportViewModel(androidApplication(), get(), get(), get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get()) }

@@ -30,15 +30,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jurnalcore.domain.model.AiMode
 
 private fun modeTitle(mode: AiMode): String = when (mode) {
-    AiMode.OFFLINE_ONLY -> "Offline only"
-    AiMode.HYBRID_AUTO -> "Hybrid (auto)"
-    AiMode.ONLINE_PRIORITY -> "Online priority"
+    AiMode.OFFLINE_ONLY -> "Offline Penuh"
+    AiMode.HYBRID_AUTO -> "Hybrid (Otomatis)"
+    AiMode.ONLINE_PRIORITY -> "Online Prioritas (Gemini)"
 }
 
 private fun modeDescription(mode: AiMode): String = when (mode) {
-    AiMode.OFFLINE_ONLY -> "Never uses the network. Local summaries, glossary-based translation and heuristics only."
-    AiMode.HYBRID_AUTO -> "Local first; Gemini is used for translation and research gaps when online and a key is set."
-    AiMode.ONLINE_PRIORITY -> "Gemini for every AI task when online; falls back to the local engine automatically."
+    AiMode.OFFLINE_ONLY -> "Tanpa internet. Menggunakan ringkasan lokal, kamus istilah akademik, dan heuristik perangkat."
+    AiMode.HYBRID_AUTO -> "Lokal lebih dulu; otomatis memakai Gemini AI untuk terjemahan dan research gap saat online dan API key diisi."
+    AiMode.ONLINE_PRIORITY -> "Selalu memakai Gemini AI untuk merangkum, menerjemahkan, dan analisis mendalam saat online; otomatis beralih ke offline jika jaringan putus."
 }
 
 @Composable
@@ -51,8 +51,8 @@ fun SettingsScreen(vm: SettingsViewModel, voiceState: VoiceUiState, onVoice: () 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } }
+                title = { Text("Pengaturan") },
+                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } }
             )
         }
     ) { padding ->
@@ -60,7 +60,7 @@ fun SettingsScreen(vm: SettingsViewModel, voiceState: VoiceUiState, onVoice: () 
             modifier = Modifier.padding(padding).padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("AI mode", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
+            Text("Mode Kecerdasan Buatan (AI)", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
             AiMode.entries.forEach { m ->
                 Row(verticalAlignment = Alignment.Top) {
                     RadioButton(selected = mode == m, onClick = { vm.setMode(m) })
@@ -71,11 +71,11 @@ fun SettingsScreen(vm: SettingsViewModel, voiceState: VoiceUiState, onVoice: () 
                 }
             }
 
-            Text("Gemini", style = MaterialTheme.typography.titleMedium)
+            Text("Konfigurasi Google Gemini", style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(
                 value = apiKey,
                 onValueChange = vm::setApiKey,
-                label = { Text("API key") },
+                label = { Text("Gemini API Key") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth()
@@ -83,18 +83,20 @@ fun SettingsScreen(vm: SettingsViewModel, voiceState: VoiceUiState, onVoice: () 
             OutlinedTextField(
                 value = model,
                 onValueChange = vm::setModel,
-                label = { Text("Model") },
+                label = { Text("Model Gemini (mis. gemini-2.5-flash)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            Button(onClick = vm::save, modifier = Modifier.fillMaxWidth()) { Text(if (saved) "Saved" else "Save") }
+            Button(onClick = vm::save, modifier = Modifier.fillMaxWidth()) {
+                Text(if (saved) "Tersimpan ✓" else "Simpan Pengaturan")
+            }
 
-            Text("Voice-to-action", style = MaterialTheme.typography.titleMedium)
+            Text("Perintah Suara (Voice-to-Action)", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Try: \"cari machine learning\", \"buka SLR\", \"impor paper\", \"ekspor word\", \"mode offline\".",
+                "Contoh ucapan: "buat daftar pustaka", "rangkum jurnal", "impor pdf", "cari machine learning", "mode online", "mode offline".",
                 style = MaterialTheme.typography.bodySmall
             )
-            OutlinedButton(onClick = onVoice, modifier = Modifier.fillMaxWidth()) { Text("Start listening") }
+            OutlinedButton(onClick = onVoice, modifier = Modifier.fillMaxWidth()) { Text("Mulai Bicara") }
             if (voiceState.listening) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (voiceState.text.isNotBlank()) Text(voiceState.text, style = MaterialTheme.typography.bodyMedium)
         }
